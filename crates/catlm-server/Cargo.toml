@@ -1,0 +1,30 @@
+[package]
+name = "catlm-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum = { workspace = true }
+bytes = { workspace = true }
+catlm-core = { path = "../catlm-core" }
+catlm-engine = { path = "../catlm-engine" }
+futures-util = { workspace = true }
+http = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "net"] }
+
+[lints]
+workspace = true

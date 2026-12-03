@@ -1,0 +1,30 @@
+[package]
+name = "catlm-hf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Hugging Face GGUF Hub browser, fit estimator, and resumable HTTP Range downloader for CatLM"
+
+[dependencies]
+catlm-core = { path = "../catlm-core" }
+futures-util.workspace = true
+http.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+bytes.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

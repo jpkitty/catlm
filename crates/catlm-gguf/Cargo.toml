@@ -1,0 +1,19 @@
+[package]
+name = "catlm-gguf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Zero-dependency streaming GGUF v2/v3 binary header parser and local model scanner for CatLM"
+
+[dependencies]
+catlm-core = { path = "../catlm-core" }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

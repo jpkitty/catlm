@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/catlm-core",
+    "crates/catlm-gguf",
+    "crates/catlm-engine",
+    "crates/catlm-server",
+    "crates/catlm-db",
+    "crates/catlm-hf",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["CatLM Contributors"]
+repository = "https://github.com/japyw/catLM"
+homepage = "https://github.com/japyw/catLM"
+rust-version = "1.78"
+
+[workspace.dependencies]
+axum = "0.8"
+bytes = "1"
+directories = "6"
+flate2 = "1"
+futures-util = "0.3"
+http = "1"
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+rusqlite = { version = "0.32", features = ["bundled", "modern_sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+tar = "0.4"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "process", "fs", "io-util", "time", "net"] }
+tokio-util = "0.7"
+tower-http = { version = "0.6", features = ["cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Graphics_Dxgi", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+all = "warn"

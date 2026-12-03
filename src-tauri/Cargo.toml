@@ -1,0 +1,44 @@
+[package]
+name = "catlm-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Thin Tauri v2 desktop backend shell for CatLM"
+
+[lib]
+name = "catlm_app_lib"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+catlm-core = { path = "../crates/catlm-core" }
+catlm-db = { path = "../crates/catlm-db" }
+catlm-engine = { path = "../crates/catlm-engine" }
+catlm-gguf = { path = "../crates/catlm-gguf" }
+catlm-hf = { path = "../crates/catlm-hf" }
+catlm-server = { path = "../crates/catlm-server" }
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
