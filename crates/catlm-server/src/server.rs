@@ -50,12 +50,11 @@ fn build_cors_layer(origins: &[String]) -> Result<CorsLayer> {
             if trimmed.is_empty() {
                 continue;
             }
-            let value = HeaderValue::from_str(trimmed).map_err(|err| {
-                GatewayError::InvalidCorsOrigin {
+            let value =
+                HeaderValue::from_str(trimmed).map_err(|err| GatewayError::InvalidCorsOrigin {
                     origin: raw.clone(),
                     reason: err.to_string(),
-                }
-            })?;
+                })?;
             parsed.push(value);
         }
         if parsed.is_empty() {

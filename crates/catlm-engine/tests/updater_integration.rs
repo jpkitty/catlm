@@ -6,8 +6,8 @@ use axum::routing::get;
 use axum::{Json, Router};
 use catlm_core::{CpuInfo, GpuBackend, HardwareProfile, MemoryInfo};
 use catlm_engine::{
-    EngineConfig, EngineError, EngineUpdater, InstallPhase, LLAMA_SERVER_BIN_NAME,
-    ENGINE_MANIFEST_FILE,
+    EngineConfig, EngineError, EngineUpdater, InstallPhase, ENGINE_MANIFEST_FILE,
+    LLAMA_SERVER_BIN_NAME,
 };
 use flate2::write::GzEncoder;
 use flate2::Compression;
@@ -171,11 +171,7 @@ async fn updater_downloads_verifies_and_installs_zip_with_shared_libs() {
 
     let mut phases = Vec::new();
     let installed = updater
-        .install_release(
-            &release,
-            |p| phases.push(p.phase),
-            CancellationToken::new(),
-        )
+        .install_release(&release, |p| phases.push(p.phase), CancellationToken::new())
         .await
         .unwrap();
 
@@ -200,7 +196,10 @@ async fn updater_downloads_verifies_and_installs_zip_with_shared_libs() {
     let status_after = updater.check_update(&hw, &cfg).await.unwrap();
     assert!(!status_after.update_available);
     assert_eq!(
-        status_after.installed.as_ref().and_then(|i| i.version.as_deref()),
+        status_after
+            .installed
+            .as_ref()
+            .and_then(|i| i.version.as_deref()),
         Some("b5100")
     );
 }

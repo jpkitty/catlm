@@ -5,7 +5,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use futures_util::StreamExt;
-use reqwest::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_RANGE, ETAG, IF_RANGE, RANGE, USER_AGENT};
+use reqwest::header::{
+    AUTHORIZATION, CONTENT_LENGTH, CONTENT_RANGE, ETAG, IF_RANGE, RANGE, USER_AGENT,
+};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -178,13 +180,14 @@ impl DownloadManager {
             };
 
             let part_path = part_path_for(&meta.destination_path);
-            let downloaded_bytes = fs::metadata(&part_path)
-                .await
-                .map(|m| m.len())
-                .unwrap_or(0);
+            let downloaded_bytes = fs::metadata(&part_path).await.map(|m| m.len()).unwrap_or(0);
 
             // If destination already exists and `.part` is gone, remove stale metadata.
-            if downloaded_bytes == 0 && fs::try_exists(&meta.destination_path).await.unwrap_or(false) {
+            if downloaded_bytes == 0
+                && fs::try_exists(&meta.destination_path)
+                    .await
+                    .unwrap_or(false)
+            {
                 let _ = fs::remove_file(&path).await;
                 continue;
             }
@@ -260,8 +263,10 @@ impl DownloadManager {
                     if job.snapshot.status.is_active() {
                         return Err(HfError::AlreadyActive(local_filename));
                     }
-                    if matches!(job.snapshot.status, DownloadStatus::Paused | DownloadStatus::Failed)
-                    {
+                    if matches!(
+                        job.snapshot.status,
+                        DownloadStatus::Paused | DownloadStatus::Failed
+                    ) {
                         found = Some(id.clone());
                         break;
                     }
@@ -284,10 +289,7 @@ impl DownloadManager {
             )
         });
 
-        let downloaded_bytes = fs::metadata(&part_path)
-            .await
-            .map(|m| m.len())
-            .unwrap_or(0);
+        let downloaded_bytes = fs::metadata(&part_path).await.map(|m| m.len()).unwrap_or(0);
 
         let id = Uuid::new_v4().to_string();
         let now = now_unix_ms();
@@ -614,10 +616,7 @@ async fn execute_download(ctx: &WorkerContext) -> Result<()> {
         fs::create_dir_all(parent).await?;
     }
 
-    let mut existing_len = fs::metadata(&part_path)
-        .await
-        .map(|m| m.len())
-        .unwrap_or(0);
+    let mut existing_len = fs::metadata(&part_path).await.map(|m| m.len()).unwrap_or(0);
 
     // Perform HTTP GET (with Range + If-Range when resuming).
     let mut skip_transfer = false;
@@ -662,36 +661,35 @@ async fn execute_download(ctx: &WorkerContext) -> Result<()> {
             etag = Some(server_etag.to_string());
         }
 
-        let (append_mode, mut downloaded_bytes) = if status == StatusCode::PARTIAL_CONTENT
-            && existing_len > 0
-        {
-            let range_info = resp
-                .headers()
-                .get(CONTENT_RANGE)
-                .and_then(|v| v.to_str().ok())
-                .and_then(parse_content_range);
+        let (append_mode, mut downloaded_bytes) =
+            if status == StatusCode::PARTIAL_CONTENT && existing_len > 0 {
+                let range_info = resp
+                    .headers()
+                    .get(CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(parse_content_range);
 
-            match range_info {
-                Some((start, total)) if start == existing_len => {
-                    if let Some(t) = total {
-                        total_bytes = Some(t);
-                    } else if let Some(cl) = parse_content_length(&resp) {
-                        total_bytes = Some(existing_len.saturating_add(cl));
+                match range_info {
+                    Some((start, total)) if start == existing_len => {
+                        if let Some(t) = total {
+                            total_bytes = Some(t);
+                        } else if let Some(cl) = parse_content_length(&resp) {
+                            total_bytes = Some(existing_len.saturating_add(cl));
+                        }
+                        (true, existing_len)
                     }
-                    (true, existing_len)
+                    _ => {
+                        // Unexpected Content-Range offset; restart cleanly from 0.
+                        (false, 0)
+                    }
                 }
-                _ => {
-                    // Unexpected Content-Range offset; restart cleanly from 0.
-                    (false, 0)
+            } else {
+                // 200 OK (either fresh download, server ignored Range, or ETag changed).
+                if let Some(cl) = parse_content_length(&resp) {
+                    total_bytes = Some(cl);
                 }
-            }
-        } else {
-            // 200 OK (either fresh download, server ignored Range, or ETag changed).
-            if let Some(cl) = parse_content_length(&resp) {
-                total_bytes = Some(cl);
-            }
-            (false, 0)
-        };
+                (false, 0)
+            };
 
         // Persist updated ETag / total_bytes so a subsequent restart can resume with If-Range.
         {
@@ -864,10 +862,7 @@ async fn send_download_request(
     existing_len: u64,
     etag: Option<&str>,
 ) -> Result<reqwest::Response> {
-    let mut req = ctx
-        .http
-        .get(url)
-        .header(USER_AGENT, &ctx.config.user_agent);
+    let mut req = ctx.http.get(url).header(USER_AGENT, &ctx.config.user_agent);
 
     if let Some(ref token) = ctx.config.token {
         req = req.header(AUTHORIZATION, format!("Bearer {token}"));

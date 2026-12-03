@@ -153,7 +153,9 @@ impl ProcessGuard {
         use crate::error::EngineError;
 
         let raw_process = child.raw_handle().ok_or_else(|| {
-            EngineError::ProcessGuardFailed("child process already exited before guard attach".into())
+            EngineError::ProcessGuardFailed(
+                "child process already exited before guard attach".into(),
+            )
         })?;
 
         // SAFETY: Win32 Job Object creation with null security attributes and anonymous name.
@@ -212,7 +214,9 @@ impl ProcessGuard {
         use crate::error::EngineError;
 
         let pid = child.id().ok_or_else(|| {
-            EngineError::ProcessGuardFailed("child process already exited before guard attach".into())
+            EngineError::ProcessGuardFailed(
+                "child process already exited before guard attach".into(),
+            )
         })?;
         Ok(Self {
             pgid: pid as libc::pid_t,

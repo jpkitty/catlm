@@ -1,9 +1,7 @@
 use std::path::PathBuf;
 
 use catlm_core::AppConfig;
-use catlm_db::{
-    Database, DbError, NewMessage, NewSession, UpdateSession, LATEST_SCHEMA_VERSION,
-};
+use catlm_db::{Database, DbError, NewMessage, NewSession, UpdateSession, LATEST_SCHEMA_VERSION};
 use catlm_gguf::{GgufMetadata, LocalModelEntry};
 use tempfile::tempdir;
 
@@ -103,7 +101,10 @@ async fn session_and_message_crud_and_cascade_delete() {
     assert_eq!(history[0].id, m1.id);
     assert_eq!(history[1].id, m2.id);
     assert_eq!(history[1].ttft_ms, Some(42));
-    assert_eq!(history[1].reasoning.as_deref(), Some("Checking cat etiquette."));
+    assert_eq!(
+        history[1].reasoning.as_deref(),
+        Some("Checking cat etiquette.")
+    );
 
     // Delete one message, then cascade delete session.
     db.delete_message(&m1.id).await.unwrap();
@@ -217,7 +218,11 @@ async fn settings_and_app_config_roundtrip() {
 
     db.set_setting("custom_flag", "true").await.unwrap();
     assert_eq!(
-        db.get_setting("custom_flag").await.unwrap().unwrap().value_json,
+        db.get_setting("custom_flag")
+            .await
+            .unwrap()
+            .unwrap()
+            .value_json,
         "true"
     );
     assert!(db.delete_setting("custom_flag").await.unwrap());

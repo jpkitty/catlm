@@ -117,12 +117,7 @@ struct MockLlamaState {
 
 async fn start_mock_llama_server(
     expected_api_key: &str,
-) -> (
-    u16,
-    Arc<AtomicBool>,
-    Arc<Notify>,
-    CancellationToken,
-) {
+) -> (u16, Arc<AtomicBool>, Arc<Notify>, CancellationToken) {
     let upstream_aborted = Arc::new(AtomicBool::new(false));
     let abort_notify = Arc::new(Notify::new());
     let state = MockLlamaState {
@@ -697,8 +692,14 @@ async fn live_curl_streaming_against_gateway() {
         String::from_utf8_lossy(&output.stderr)
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("\"content\":\"Meow\""), "stdout was: {stdout}");
-    assert!(stdout.contains("\"content\":\" world!\""), "stdout was: {stdout}");
+    assert!(
+        stdout.contains("\"content\":\"Meow\""),
+        "stdout was: {stdout}"
+    );
+    assert!(
+        stdout.contains("\"content\":\" world!\""),
+        "stdout was: {stdout}"
+    );
     assert!(stdout.contains("data: [DONE]"), "stdout was: {stdout}");
 
     gateway.shutdown().await.unwrap();

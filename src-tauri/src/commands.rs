@@ -135,10 +135,7 @@ pub async fn create_session(
     state: State<'_, Arc<AppState>>,
     input: Option<NewSession>,
 ) -> IpcResult<ChatSession> {
-    Ok(state
-        .db()
-        .create_session(input.unwrap_or_default())
-        .await?)
+    Ok(state.db().create_session(input.unwrap_or_default()).await?)
 }
 
 #[tauri::command]
@@ -170,10 +167,7 @@ pub async fn update_session(
 }
 
 #[tauri::command]
-pub async fn delete_session(
-    state: State<'_, Arc<AppState>>,
-    session_id: String,
-) -> IpcResult<()> {
+pub async fn delete_session(state: State<'_, Arc<AppState>>, session_id: String) -> IpcResult<()> {
     Ok(state.db().delete_session(session_id).await?)
 }
 
@@ -186,10 +180,7 @@ pub async fn get_session_messages(
 }
 
 #[tauri::command]
-pub async fn delete_message(
-    state: State<'_, Arc<AppState>>,
-    message_id: String,
-) -> IpcResult<()> {
+pub async fn delete_message(state: State<'_, Arc<AppState>>, message_id: String) -> IpcResult<()> {
     Ok(state.db().delete_message(message_id).await?)
 }
 
@@ -296,9 +287,7 @@ pub async fn get_engine_binary_status(
 }
 
 #[tauri::command]
-pub async fn check_engine_update(
-    state: State<'_, Arc<AppState>>,
-) -> IpcResult<EngineUpdateStatus> {
+pub async fn check_engine_update(state: State<'_, Arc<AppState>>) -> IpcResult<EngineUpdateStatus> {
     state.check_engine_update().await
 }
 

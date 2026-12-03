@@ -178,7 +178,10 @@ impl ApiError {
 
         let trimmed = body.trim();
         let message = if trimmed.is_empty() {
-            format!("upstream inference engine returned HTTP {}", status.as_u16())
+            format!(
+                "upstream inference engine returned HTTP {}",
+                status.as_u16()
+            )
         } else {
             trimmed.to_string()
         };

@@ -17,10 +17,31 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Local agent & session tracking files
+# AI, agent & local planning artifacts
 .agent/
+.antigravity/
+.cursor/
+.cursorrules
+.gemini/
+prompts/
 BLUEPRINT.md
+blueprint.md
 PROGRESS.md
+progress.md
+AUDIT.md
+audit.md
+PLAN.md
+plan.md
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+
+# Local model weights
+*.gguf
+*.bin
+*.safetensors
+*.pth
+*.onnx
 
 # Environment & logs
 .env

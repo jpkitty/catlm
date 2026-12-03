@@ -112,13 +112,8 @@ pub fn setup_tray(app: &AppHandle<Wry>, state: Arc<AppState>) -> tauri::Result<T
         true,
         None::<&str>,
     )?;
-    let unload_item = MenuItem::with_id(
-        app,
-        MENU_UNLOAD,
-        "Unload Model",
-        can_unload,
-        None::<&str>,
-    )?;
+    let unload_item =
+        MenuItem::with_id(app, MENU_UNLOAD, "Unload Model", can_unload, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, MENU_QUIT, "Quit CatLM", true, None::<&str>)?;
 

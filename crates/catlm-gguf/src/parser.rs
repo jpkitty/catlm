@@ -261,8 +261,10 @@ impl MetadataAccumulator {
             "context_length" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().context_length =
-                            Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .context_length = Some(n);
                     }
                 }
                 Ok(true)
@@ -270,7 +272,10 @@ impl MetadataAccumulator {
             "block_count" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().block_count = Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .block_count = Some(n);
                     }
                 }
                 Ok(true)
@@ -278,8 +283,10 @@ impl MetadataAccumulator {
             "embedding_length" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().embedding_length =
-                            Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .embedding_length = Some(n);
                     }
                 }
                 Ok(true)
@@ -287,8 +294,10 @@ impl MetadataAccumulator {
             "attention.head_count" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().attention_head_count =
-                            Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .attention_head_count = Some(n);
                     }
                 }
                 Ok(true)
@@ -307,8 +316,10 @@ impl MetadataAccumulator {
             "feed_forward_length" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().feed_forward_length =
-                            Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .feed_forward_length = Some(n);
                     }
                 }
                 Ok(true)
@@ -316,7 +327,10 @@ impl MetadataAccumulator {
             "expert_count" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().expert_count = Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .expert_count = Some(n);
                     }
                 }
                 Ok(true)
@@ -324,15 +338,20 @@ impl MetadataAccumulator {
             "expert_used_count" => {
                 if let Some(v) = r.read_u64_or_skip(value_type)? {
                     if let Ok(n) = u32::try_from(v) {
-                        self.arch_map.entry(prefix.to_string()).or_default().expert_used_count =
-                            Some(n);
+                        self.arch_map
+                            .entry(prefix.to_string())
+                            .or_default()
+                            .expert_used_count = Some(n);
                     }
                 }
                 Ok(true)
             }
             "rope.freq_base" => {
                 if let Some(v) = r.read_f32_or_skip(value_type)? {
-                    self.arch_map.entry(prefix.to_string()).or_default().rope_freq_base = Some(v);
+                    self.arch_map
+                        .entry(prefix.to_string())
+                        .or_default()
+                        .rope_freq_base = Some(v);
                 }
                 Ok(true)
             }

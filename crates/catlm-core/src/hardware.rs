@@ -513,8 +513,7 @@ fn probe_linux_nvml() -> Vec<GpuInfo> {
     let Some(get_name) = (unsafe { load_sym::<FnGetName>(handle, c"nvmlDeviceGetName") }) else {
         return Vec::new();
     };
-    let Some(get_memory) =
-        (unsafe { load_sym::<FnGetMemory>(handle, c"nvmlDeviceGetMemoryInfo") })
+    let Some(get_memory) = (unsafe { load_sym::<FnGetMemory>(handle, c"nvmlDeviceGetMemoryInfo") })
     else {
         return Vec::new();
     };
@@ -598,7 +597,10 @@ fn probe_linux_sysfs_drm(skip_nvidia: bool, start_index: usize) -> Vec<GpuInfo> 
             continue;
         };
         let vendor_id = u32::from_str_radix(
-            vendor_hex.trim().trim_start_matches("0x").trim_start_matches("0X"),
+            vendor_hex
+                .trim()
+                .trim_start_matches("0x")
+                .trim_start_matches("0X"),
             16,
         )
         .unwrap_or(0);

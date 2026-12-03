@@ -130,9 +130,7 @@ fn config_atomic_save_load_and_overwrite_leaves_no_temp_files() {
     // Overwrite existing file cleanly.
     custom.api.port = 8080;
     custom.inference.gpu_layers = GpuLayerMode::All;
-    custom
-        .save_to_path(&config_path)
-        .expect("overwrite config");
+    custom.save_to_path(&config_path).expect("overwrite config");
 
     let reloaded = AppConfig::load_from_path(&config_path).expect("reload config");
     assert_eq!(reloaded.api.port, 8080);
@@ -179,10 +177,7 @@ fn config_validation_rejects_invalid_values() {
         schema_version: 999,
         ..Default::default()
     };
-    assert_eq!(
-        bad_schema.validate().unwrap_err().code(),
-        "invalid_config"
-    );
+    assert_eq!(bad_schema.validate().unwrap_err().code(), "invalid_config");
 
     let bad_dir = AppConfig {
         models_dir: PathBuf::new(),

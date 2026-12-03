@@ -91,12 +91,11 @@ impl Database {
         let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
             | OpenFlags::SQLITE_OPEN_CREATE
             | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let mut conn = Connection::open_with_flags(&path, flags).map_err(|err| {
-            DbError::OpenFailed {
+        let mut conn =
+            Connection::open_with_flags(&path, flags).map_err(|err| DbError::OpenFailed {
                 path: path.clone(),
                 reason: err.to_string(),
-            }
-        })?;
+            })?;
 
         configure_and_migrate(&mut conn)?;
 
@@ -428,7 +427,10 @@ impl Database {
     }
 
     /// Lists all messages in a session in chronological order.
-    pub async fn list_messages(&self, session_id: impl Into<String>) -> Result<Vec<ChatMessageRecord>> {
+    pub async fn list_messages(
+        &self,
+        session_id: impl Into<String>,
+    ) -> Result<Vec<ChatMessageRecord>> {
         let session_id = session_id.into();
         self.with_conn(move |conn| {
             let exists: Option<i64> = conn
@@ -465,7 +467,8 @@ impl Database {
     pub async fn delete_message(&self, message_id: impl Into<String>) -> Result<()> {
         let message_id = message_id.into();
         self.with_conn(move |conn| {
-            let affected = conn.execute("DELETE FROM messages WHERE id = ?1", params![message_id])?;
+            let affected =
+                conn.execute("DELETE FROM messages WHERE id = ?1", params![message_id])?;
             if affected == 0 {
                 return Err(DbError::MessageNotFound(message_id));
             }
@@ -532,7 +535,10 @@ impl Database {
     ///
     /// Upserts every discovered model and removes stale rows whose paths no longer
     /// exist in `entries`.
-    pub async fn sync_local_models(&self, entries: Vec<LocalModelEntry>) -> Result<Vec<LocalModelRecord>> {
+    pub async fn sync_local_models(
+        &self,
+        entries: Vec<LocalModelEntry>,
+    ) -> Result<Vec<LocalModelRecord>> {
         let now = now_unix_ms();
 
         self.with_conn(move |conn| {
@@ -648,7 +654,8 @@ impl Database {
     pub async fn delete_local_model(&self, path: impl Into<String>) -> Result<bool> {
         let path = path.into();
         self.with_conn(move |conn| {
-            let affected = conn.execute("DELETE FROM local_models WHERE path = ?1", params![path])?;
+            let affected =
+                conn.execute("DELETE FROM local_models WHERE path = ?1", params![path])?;
             Ok(affected > 0)
         })
         .await
@@ -728,9 +735,8 @@ impl Database {
     /// Lists all persisted settings ordered by key.
     pub async fn list_settings(&self) -> Result<Vec<SettingRecord>> {
         self.with_conn(|conn| {
-            let mut stmt = conn.prepare(
-                "SELECT key, value_json, updated_at_ms FROM settings ORDER BY key ASC",
-            )?;
+            let mut stmt = conn
+                .prepare("SELECT key, value_json, updated_at_ms FROM settings ORDER BY key ASC")?;
             let rows = stmt.query_map([], |row| {
                 Ok(SettingRecord {
                     key: row.get(0)?,

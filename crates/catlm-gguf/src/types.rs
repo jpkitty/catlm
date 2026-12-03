@@ -270,7 +270,10 @@ impl GgufMetadata {
         let num_layers = self.block_count.filter(|&v| v > 0);
         let embedding_dim = self.embedding_length.filter(|&v| v > 0);
         let num_attention_heads = self.attention_head_count.filter(|&v| v > 0);
-        let num_kv_heads = match (self.attention_head_count_kv.filter(|&v| v > 0), num_attention_heads) {
+        let num_kv_heads = match (
+            self.attention_head_count_kv.filter(|&v| v > 0),
+            num_attention_heads,
+        ) {
             (Some(kv), Some(attn)) if kv <= attn => Some(kv),
             (Some(kv), None) => Some(kv),
             _ => None,

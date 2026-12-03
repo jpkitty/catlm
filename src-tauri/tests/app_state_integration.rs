@@ -54,26 +54,45 @@ async fn config_update_persists_and_controls_gateway_lifecycle() {
     cfg.api.port = free_loopback_port();
 
     let engine = Arc::new(EngineManager::new(EngineConfig::default()));
-    let state = AppState::for_testing(config_path.clone(), cfg.clone(), probe_hardware(), db, engine);
+    let state = AppState::for_testing(
+        config_path.clone(),
+        cfg.clone(),
+        probe_hardware(),
+        db,
+        engine,
+    );
 
     assert!(!state.gateway_status().await.running);
 
     // Enable API gateway via update_config — should persist & start gateway.
     let mut next_cfg = cfg.clone();
     next_cfg.api.enabled = true;
-    let updated = state.update_config(next_cfg.clone()).await.expect("update_config");
+    let updated = state
+        .update_config(next_cfg.clone())
+        .await
+        .expect("update_config");
     assert!(updated.api.enabled);
-    assert!(config_path.is_file(), "config.json must be written atomically");
+    assert!(
+        config_path.is_file(),
+        "config.json must be written atomically"
+    );
 
     let status = state.gateway_status().await;
     assert!(status.running);
     assert_eq!(status.port, next_cfg.api.port);
-    assert!(status.base_url.as_deref().unwrap().starts_with("http://127.0.0.1:"));
+    assert!(status
+        .base_url
+        .as_deref()
+        .unwrap()
+        .starts_with("http://127.0.0.1:"));
 
     // Disable API gateway — should cleanly stop and release the port.
     let mut disabled_cfg = next_cfg;
     disabled_cfg.api.enabled = false;
-    state.update_config(disabled_cfg).await.expect("disable gateway");
+    state
+        .update_config(disabled_cfg)
+        .await
+        .expect("disable gateway");
     assert!(!state.gateway_status().await.running);
 
     // Verify port is released by binding it immediately.
@@ -108,11 +127,18 @@ async fn scan_local_models_populates_sqlite_index() {
         engine,
     );
 
-    let scan = state.scan_local_models(None).await.expect("scan_local_models");
+    let scan = state
+        .scan_local_models(None)
+        .await
+        .expect("scan_local_models");
     assert_eq!(scan.models.len(), 1);
     assert_eq!(scan.models[0].display_name, "Cat Mini 1B");
 
-    let cached = state.db().list_local_models().await.expect("list_local_models");
+    let cached = state
+        .db()
+        .list_local_models()
+        .await
+        .expect("list_local_models");
     assert_eq!(cached.len(), 1);
     assert_eq!(cached[0].display_name, "Cat Mini 1B");
     assert_eq!(cached[0].architecture.as_deref(), Some("llama"));
@@ -163,7 +189,12 @@ async fn stream_chat_while_napping_returns_clean_error_without_leaking_state() {
     assert!(events.is_empty());
     assert_eq!(state.active_generation_count().await, 0);
     // User message must not be persisted when the engine is not loaded.
-    assert!(state.db().list_messages(&session.id).await.unwrap().is_empty());
+    assert!(state
+        .db()
+        .list_messages(&session.id)
+        .await
+        .unwrap()
+        .is_empty());
 
     // Blank message must also be rejected cleanly.
     let blank_err = state

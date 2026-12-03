@@ -123,9 +123,7 @@ pub async fn handle_models(State(state): State<GatewayState>) -> Json<ModelsList
             created: loaded_at_ms / 1000,
             owned_by: "catlm".to_string(),
         }],
-        EngineState::Napping | EngineState::Waking { .. } | EngineState::Error { .. } => {
-            Vec::new()
-        }
+        EngineState::Napping | EngineState::Waking { .. } | EngineState::Error { .. } => Vec::new(),
     };
 
     Json(ModelsListResponse {

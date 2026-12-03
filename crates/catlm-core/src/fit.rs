@@ -153,10 +153,7 @@ pub struct FitEstimate {
 }
 
 /// Estimates how well a model fits on the provided [`HardwareProfile`].
-pub fn estimate_model_fit(
-    hw: &HardwareProfile,
-    spec: &ModelMemorySpec,
-) -> Result<FitEstimate> {
+pub fn estimate_model_fit(hw: &HardwareProfile, spec: &ModelMemorySpec) -> Result<FitEstimate> {
     spec.validate()?;
 
     let weights = spec.model_size_bytes;
@@ -173,7 +170,9 @@ pub fn estimate_model_fit(
     // CPU and GPU share one physical RAM pool; `effective_vram_bytes` already reflects the
     // Metal recommended working-set budget (~75% of total RAM).
     if hw.memory.unified_memory && hw.recommended_backend != GpuBackend::CpuOnly {
-        let safe_unified_gpu = hw.effective_vram_bytes.saturating_sub(MIN_VRAM_HEADROOM_BYTES);
+        let safe_unified_gpu = hw
+            .effective_vram_bytes
+            .saturating_sub(MIN_VRAM_HEADROOM_BYTES);
         let tier = if total_required <= safe_unified_gpu {
             notes.push("Fits cleanly within Apple Silicon unified memory GPU budget.".to_string());
             FitTier::PurrfectFit
@@ -185,8 +184,7 @@ pub fn estimate_model_fit(
             FitTier::PartialOffload
         } else {
             notes.push(
-                "Exceeds safe unified memory capacity; high risk of heavy swap or OOM."
-                    .to_string(),
+                "Exceeds safe unified memory capacity; high risk of heavy swap or OOM.".to_string(),
             );
             FitTier::TooChonky
         };
@@ -195,7 +193,13 @@ pub fn estimate_model_fit(
             FitTier::PurrfectFit => spec.num_layers.unwrap_or(ALL_GPU_LAYERS),
             FitTier::PartialOffload => {
                 let total_layers = spec.num_layers.unwrap_or(DEFAULT_FALLBACK_LAYERS);
-                compute_partial_layers(total_layers, weights, safe_unified_gpu, kv_cache, runtime_overhead)
+                compute_partial_layers(
+                    total_layers,
+                    weights,
+                    safe_unified_gpu,
+                    kv_cache,
+                    runtime_overhead,
+                )
             }
             FitTier::TooChonky => 0,
         };
@@ -239,7 +243,10 @@ pub fn estimate_model_fit(
                 estimated_vram_usage_bytes: total_required,
                 estimated_ram_usage_bytes: BASE_RUNTIME_OVERHEAD_BYTES,
                 vram_utilization_ratio: safe_ratio(total_required, hw.effective_vram_bytes),
-                ram_utilization_ratio: safe_ratio(BASE_RUNTIME_OVERHEAD_BYTES, hw.effective_ram_bytes),
+                ram_utilization_ratio: safe_ratio(
+                    BASE_RUNTIME_OVERHEAD_BYTES,
+                    hw.effective_ram_bytes,
+                ),
                 notes,
             });
         }
@@ -320,7 +327,9 @@ pub fn estimate_model_fit(
 
     // Case 3: CPU-only host (no viable GPU).
     let tier = if total_required <= safe_ram {
-        notes.push("No viable GPU detected; fits cleanly in system RAM (CPU inference).".to_string());
+        notes.push(
+            "No viable GPU detected; fits cleanly in system RAM (CPU inference).".to_string(),
+        );
         FitTier::PartialOffload
     } else {
         notes.push("Exceeds safe system RAM capacity on CPU-only host.".to_string());
@@ -348,9 +357,11 @@ pub fn estimate_model_fit(
 pub fn estimate_kv_cache_bytes(spec: &ModelMemorySpec) -> u64 {
     let ctx = u64::from(spec.context_length);
 
-    if let (Some(layers), Some(embd), Some(attn_heads)) =
-        (spec.num_layers, spec.embedding_dim, spec.num_attention_heads)
-    {
+    if let (Some(layers), Some(embd), Some(attn_heads)) = (
+        spec.num_layers,
+        spec.embedding_dim,
+        spec.num_attention_heads,
+    ) {
         let kv_heads = spec.num_kv_heads.unwrap_or(attn_heads);
         let head_dim = (embd / attn_heads).max(1);
         // 2 tensors (K + V) * layers * ctx * kv_heads * head_dim
@@ -416,7 +427,9 @@ fn compute_partial_layers(
     }
     let bytes_per_layer = (weights_bytes / u64::from(total_layers)).max(1);
     let layers = vram_for_weights / bytes_per_layer;
-    u32::try_from(layers).unwrap_or(total_layers).min(total_layers)
+    u32::try_from(layers)
+        .unwrap_or(total_layers)
+        .min(total_layers)
 }
 
 fn safe_ratio(used: u64, total: u64) -> f32 {

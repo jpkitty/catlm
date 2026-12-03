@@ -285,12 +285,18 @@ type TestCase = (&'static str, fn() -> TestFuture);
 
 async fn run_all_e2e_tests() {
     let tests: &[TestCase] = &[
-        ("napping_state_and_errors", || Box::pin(test_napping_state_and_errors())),
-        ("validation_and_missing_model", || Box::pin(test_validation_and_missing_model())),
+        ("napping_state_and_errors", || {
+            Box::pin(test_napping_state_and_errors())
+        }),
+        ("validation_and_missing_model", || {
+            Box::pin(test_validation_and_missing_model())
+        }),
         ("full_lifecycle_load_stream_unload_no_orphan", || {
             Box::pin(test_full_lifecycle_load_stream_unload_no_orphan())
         }),
-        ("bearer_key_security_enforced", || Box::pin(test_bearer_key_security_enforced())),
+        ("bearer_key_security_enforced", || {
+            Box::pin(test_bearer_key_security_enforced())
+        }),
         ("stream_cancellation_aborts_immediately", || {
             Box::pin(test_stream_cancellation_aborts_immediately())
         }),

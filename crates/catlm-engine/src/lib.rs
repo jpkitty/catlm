@@ -14,7 +14,9 @@ pub use binary::{
     build_server_args, default_managed_bin_dir, resolve_binary, ENV_LLAMA_SERVER_BIN,
     LLAMA_SERVER_BIN_NAME,
 };
-pub use client::{build_loopback_client, check_health, stream_chat_completion, ChatStream, HealthStatus};
+pub use client::{
+    build_loopback_client, check_health, stream_chat_completion, ChatStream, HealthStatus,
+};
 pub use error::{EngineError, Result};
 pub use manager::EngineManager;
 pub use types::{

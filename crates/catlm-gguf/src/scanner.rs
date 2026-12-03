@@ -196,7 +196,9 @@ pub fn scan_directory(
                         Err(err) => {
                             warnings.push(ScanWarning {
                                 path,
-                                reason: format!("failed to canonicalize symlinked directory: {err}"),
+                                reason: format!(
+                                    "failed to canonicalize symlinked directory: {err}"
+                                ),
                             });
                             continue;
                         }
@@ -320,9 +322,9 @@ fn build_model_entries(
                 .then_with(|| a.path.cmp(&b.path))
         });
 
-        let total_size_bytes = group
-            .iter()
-            .fold(0u64, |acc, f| acc.saturating_add(f.metadata.file_size_bytes));
+        let total_size_bytes = group.iter().fold(0u64, |acc, f| {
+            acc.saturating_add(f.metadata.file_size_bytes)
+        });
         let shard_paths: Vec<PathBuf> = group.iter().map(|f| f.path.clone()).collect();
         let primary = group.remove(0);
 
@@ -337,7 +339,13 @@ fn build_model_entries(
             });
         }
 
-        models.push(make_entry(primary, total_size_bytes, shard_paths, hardware, options));
+        models.push(make_entry(
+            primary,
+            total_size_bytes,
+            shard_paths,
+            hardware,
+            options,
+        ));
     }
 
     models
@@ -371,9 +379,9 @@ fn make_entry(
     };
 
     let fit = if total_size_bytes > 0 {
-        let spec = file
-            .metadata
-            .to_memory_spec(total_size_bytes, effective_ctx, options.kv_cache_type);
+        let spec =
+            file.metadata
+                .to_memory_spec(total_size_bytes, effective_ctx, options.kv_cache_type);
         estimate_model_fit(hardware, &spec).ok()
     } else {
         None

@@ -156,11 +156,7 @@ pub fn sanitize_local_filename(rfilename: &str) -> Result<String> {
     }
 
     // Take the final path segment (flattening nested repo folders like `Q4_K_M/model.gguf`).
-    let leaf = trimmed
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or("")
-        .trim();
+    let leaf = trimmed.rsplit(['/', '\\']).next().unwrap_or("").trim();
 
     if leaf.is_empty() || leaf == "." || leaf == ".." {
         return Err(HfError::InvalidFilename(rfilename.to_string()));

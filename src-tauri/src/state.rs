@@ -204,7 +204,8 @@ impl AppState {
         engine: Arc<EngineManager>,
     ) -> Arc<Self> {
         let hf_client = HfClient::with_defaults().expect("default HfClient");
-        let downloads = Arc::new(DownloadManager::with_defaults().expect("default DownloadManager"));
+        let downloads =
+            Arc::new(DownloadManager::with_defaults().expect("default DownloadManager"));
         let updater = EngineUpdater::with_defaults().expect("default EngineUpdater");
         let minimize_to_tray = config.ui.minimize_to_tray;
         Arc::new(Self {
@@ -393,9 +394,7 @@ impl AppState {
         F: FnMut(ChatStreamEvent) -> Result<(), String>,
     {
         if user_content.trim().is_empty() {
-            return Err(IpcError::invalid_input(
-                "message content must not be empty",
-            ));
+            return Err(IpcError::invalid_input("message content must not be empty"));
         }
 
         let session = self.db.get_session(&session_id).await?;
@@ -800,8 +799,8 @@ impl AppState {
             .process(Pid::from_u32(app_pid))
             .map(|p| p.memory())
             .unwrap_or(0);
-        let sidecar_rss_bytes = sidecar_pid
-            .and_then(|spid| sys.process(Pid::from_u32(spid)).map(|p| p.memory()));
+        let sidecar_rss_bytes =
+            sidecar_pid.and_then(|spid| sys.process(Pid::from_u32(spid)).map(|p| p.memory()));
 
         ProcessMemoryStats {
             app_pid,

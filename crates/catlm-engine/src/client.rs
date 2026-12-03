@@ -313,20 +313,21 @@ impl SseFrameParser {
         let raw: RawSseChunk = serde_json::from_str(trimmed)
             .map_err(|err| EngineError::SseParse(format!("{err} (payload: {trimmed})")))?;
 
-        let (delta, reasoning_delta, finish_reason) = if let Some(choice) = raw.choices.into_iter().next() {
-            let reasoning = choice
-                .delta
-                .reasoning_content
-                .or(choice.delta.reasoning)
-                .filter(|s| !s.is_empty());
-            (
-                choice.delta.content.unwrap_or_default(),
-                reasoning,
-                choice.finish_reason,
-            )
-        } else {
-            (String::new(), None, None)
-        };
+        let (delta, reasoning_delta, finish_reason) =
+            if let Some(choice) = raw.choices.into_iter().next() {
+                let reasoning = choice
+                    .delta
+                    .reasoning_content
+                    .or(choice.delta.reasoning)
+                    .filter(|s| !s.is_empty());
+                (
+                    choice.delta.content.unwrap_or_default(),
+                    reasoning,
+                    choice.finish_reason,
+                )
+            } else {
+                (String::new(), None, None)
+            };
 
         let has_token = !delta.is_empty() || reasoning_delta.is_some();
         let mut ttft_ms = None;

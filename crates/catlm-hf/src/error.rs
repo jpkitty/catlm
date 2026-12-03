@@ -61,7 +61,9 @@ impl HfError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::Http(_) => "hf_http_error",
-            Self::ApiStatus { status: 401 | 403, .. } => "hf_auth_required",
+            Self::ApiStatus {
+                status: 401 | 403, ..
+            } => "hf_auth_required",
             Self::ApiStatus { status: 404, .. } => "hf_not_found",
             Self::ApiStatus { status: 429, .. } => "hf_rate_limited",
             Self::ApiStatus { .. } => "hf_api_status",

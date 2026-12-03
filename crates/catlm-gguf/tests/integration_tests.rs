@@ -265,7 +265,8 @@ fn parses_moe_metadata_and_size_label() {
 
 #[test]
 fn rejects_invalid_magic_version_and_endianness() {
-    let bad_magic = b"NOTG\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
+    let bad_magic =
+        b"NOTG\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
     assert!(matches!(
         parse_bytes(bad_magic),
         Err(GgufError::InvalidMagic { found }) if found == *b"NOTG"
@@ -292,7 +293,10 @@ fn rejects_invalid_magic_version_and_endianness() {
 #[test]
 fn rejects_truncated_headers_and_payloads() {
     // Empty file
-    assert!(matches!(parse_bytes(&[]), Err(GgufError::UnexpectedEof { .. })));
+    assert!(matches!(
+        parse_bytes(&[]),
+        Err(GgufError::UnexpectedEof { .. })
+    ));
 
     // Truncated 24-byte header
     assert!(matches!(
@@ -312,7 +316,10 @@ fn rejects_truncated_headers_and_payloads() {
 
     // Truncated inside a retained string
     let mut str_gguf = GgufBuilder::new(3, 1)
-        .kv_string("general.name", "A very long model name that will be truncated")
+        .kv_string(
+            "general.name",
+            "A very long model name that will be truncated",
+        )
         .build();
     str_gguf.truncate(str_gguf.len() - 10);
     assert!(matches!(
@@ -456,16 +463,8 @@ fn scanner_discovers_models_groups_shards_ignores_parts_and_warns_on_corrupt() {
         .with_trailing_bytes(3072)
         .build();
     let expected_split_total = (shard1.len() + shard2.len()) as u64;
-    fs::write(
-        root.join("Qwen2.5-72B-Q4_K_M-00001-of-00002.gguf"),
-        &shard1,
-    )
-    .unwrap();
-    fs::write(
-        root.join("Qwen2.5-72B-Q4_K_M-00002-of-00002.gguf"),
-        &shard2,
-    )
-    .unwrap();
+    fs::write(root.join("Qwen2.5-72B-Q4_K_M-00001-of-00002.gguf"), &shard1).unwrap();
+    fs::write(root.join("Qwen2.5-72B-Q4_K_M-00002-of-00002.gguf"), &shard2).unwrap();
 
     // 3. Incomplete download `.gguf.part` (must be ignored completely).
     fs::write(root.join("downloading.gguf.part"), b"partial data").unwrap();
@@ -506,7 +505,9 @@ fn scanner_discovers_models_groups_shards_ignores_parts_and_warns_on_corrupt() {
     assert_eq!(qwen.quantization.as_deref(), Some("Q4_K_M")); // inferred from filename
     assert_eq!(qwen.shard_paths.len(), 2);
     assert_eq!(qwen.total_size_bytes, expected_split_total);
-    assert!(qwen.path.ends_with("Qwen2.5-72B-Q4_K_M-00001-of-00002.gguf"));
+    assert!(qwen
+        .path
+        .ends_with("Qwen2.5-72B-Q4_K_M-00001-of-00002.gguf"));
 }
 
 #[test]

@@ -65,7 +65,10 @@ pub fn resolve_binary(config: &EngineConfig) -> Result<PathBuf> {
     }
 
     if let Some(dirs) = ProjectDirs::from("ai", "catlm", "CatLM") {
-        let candidate = dirs.data_local_dir().join("bin").join(LLAMA_SERVER_BIN_NAME);
+        let candidate = dirs
+            .data_local_dir()
+            .join("bin")
+            .join(LLAMA_SERVER_BIN_NAME);
         if is_executable_file(&candidate) {
             return Ok(candidate);
         }

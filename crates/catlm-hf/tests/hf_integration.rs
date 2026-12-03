@@ -75,7 +75,10 @@ fn mock_hardware_12gb_vram() -> HardwareProfile {
 async fn start_mock_server(state: MockRangeState) -> String {
     let app = Router::new()
         .route("/api/models", get(handle_search_models))
-        .route("/api/models/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/main", get(handle_tree))
+        .route(
+            "/api/models/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/main",
+            get(handle_tree),
+        )
         .route("/files/model.gguf", get(handle_range_file))
         .with_state(state);
 
@@ -151,10 +154,7 @@ async fn handle_tree() -> impl IntoResponse {
     ]))
 }
 
-async fn handle_range_file(
-    State(state): State<MockRangeState>,
-    headers: HeaderMap,
-) -> Response {
+async fn handle_range_file(State(state): State<MockRangeState>, headers: HeaderMap) -> Response {
     let payload = Arc::clone(&state.payload);
     let total = payload.len();
     let current_etag = state.etag.lock().unwrap().clone();
@@ -388,9 +388,18 @@ async fn resumable_range_download_survives_pause_and_app_restart() {
     assert!(restored[0].downloaded_bytes > 0);
 
     mgr2.resume(&job.id).await.unwrap();
-    let completed = wait_for_status(&mgr2, &job.id, DownloadStatus::Completed, Duration::from_secs(10)).await;
+    let completed = wait_for_status(
+        &mgr2,
+        &job.id,
+        DownloadStatus::Completed,
+        Duration::from_secs(10),
+    )
+    .await;
     assert_eq!(completed.downloaded_bytes, total_len);
-    assert!(range_requests.load(Ordering::SeqCst) >= 1, "expected HTTP Range resume request");
+    assert!(
+        range_requests.load(Ordering::SeqCst) >= 1,
+        "expected HTTP Range resume request"
+    );
 
     // Final file exists with exact bytes; `.part` and `.part.meta.json` cleaned up.
     assert!(completed.destination_path.exists());
@@ -438,7 +447,13 @@ async fn etag_change_triggers_clean_restart_without_corruption() {
         .await
         .unwrap();
 
-    let completed = wait_for_status(&mgr, &job.id, DownloadStatus::Completed, Duration::from_secs(5)).await;
+    let completed = wait_for_status(
+        &mgr,
+        &job.id,
+        DownloadStatus::Completed,
+        Duration::from_secs(5),
+    )
+    .await;
     assert_eq!(completed.destination_path, dest);
     assert_eq!(std::fs::read(&dest).unwrap(), payload);
     mgr.shutdown().await;
@@ -473,7 +488,13 @@ async fn checksum_mismatch_fails_and_cleans_corrupt_part() {
         .await
         .unwrap();
 
-    let failed = wait_for_status(&mgr, &job.id, DownloadStatus::Failed, Duration::from_secs(5)).await;
+    let failed = wait_for_status(
+        &mgr,
+        &job.id,
+        DownloadStatus::Failed,
+        Duration::from_secs(5),
+    )
+    .await;
     assert!(failed.error.as_deref().unwrap_or("").contains("checksum"));
     assert!(!failed.destination_path.exists());
     assert!(!failed.part_path.exists());

@@ -89,7 +89,8 @@ impl EngineManager {
     /// Loads a model into a freshly spawned `llama-server` sidecar and waits until `/health`
     /// reports ready. If another model is currently loaded, it is cleanly unloaded first.
     pub async fn load(&self, options: LoadOptions) -> Result<EngineEndpoint> {
-        self.load_with_cancel(options, CancellationToken::new()).await
+        self.load_with_cancel(options, CancellationToken::new())
+            .await
     }
 
     /// Like [`Self::load`], but supports aborting a slow model load via `cancel`.
@@ -516,7 +517,8 @@ fn is_address_in_use(stderr: &str) -> bool {
 }
 
 fn allocate_ephemeral_port() -> Result<u16> {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(EngineError::PortAllocationFailed)?;
+    let listener =
+        TcpListener::bind(("127.0.0.1", 0)).map_err(EngineError::PortAllocationFailed)?;
     let port = listener
         .local_addr()
         .map_err(EngineError::PortAllocationFailed)?

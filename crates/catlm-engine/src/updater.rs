@@ -270,12 +270,14 @@ impl EngineUpdater {
         if !cfg.extra_search_dirs.iter().any(|d| d == &self.install_dir) {
             cfg.extra_search_dirs.push(self.install_dir.clone());
         }
-        resolve_binary(&cfg).ok().map(|binary_path| InstalledEngineInfo {
-            binary_path,
-            version: None,
-            backend: None,
-            managed: false,
-        })
+        resolve_binary(&cfg)
+            .ok()
+            .map(|binary_path| InstalledEngineInfo {
+                binary_path,
+                version: None,
+                backend: None,
+                managed: false,
+            })
     }
 
     /// Queries the release endpoint, selects the best asset for the host hardware/OS,
@@ -350,7 +352,10 @@ impl EngineUpdater {
         // If GitHub didn't provide an inline digest, check for a companion SHA256SUMS or .sha256 asset.
         if selected.sha256.is_none() {
             if let Some(checksum_asset) = find_checksum_asset(&assets, &selected.name) {
-                match self.fetch_checksum_for_asset(&checksum_asset.download_url, &selected.name).await {
+                match self
+                    .fetch_checksum_for_asset(&checksum_asset.download_url, &selected.name)
+                    .await
+                {
                     Ok(Some(hash)) => {
                         selected.sha256 = Some(hash);
                     }
@@ -681,7 +686,8 @@ pub fn select_best_asset(
 
 fn is_binary_archive_candidate(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    let is_archive = lower.ends_with(".zip") || lower.ends_with(".tar.gz") || lower.ends_with(".tgz");
+    let is_archive =
+        lower.ends_with(".zip") || lower.ends_with(".tar.gz") || lower.ends_with(".tgz");
     if !is_archive {
         return false;
     }

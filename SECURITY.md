@@ -4,7 +4,7 @@
 
 If you discover a security vulnerability in CatLM — such as a local API auth bypass, sidecar process isolation bug, path traversal during model/engine downloads, or WebView/IPC privilege issue — **please do not open a public GitHub issue**.
 
-Instead, please report it privately using [GitHub Security Advisories](https://github.com/japyw/catLM/security/advisories/new).
+Instead, please report it privately using [GitHub Security Advisories](https://github.com/japyw/catlm/security/advisories/new).
 
 Please include:
 - A clear description of the vulnerability and its potential impact.

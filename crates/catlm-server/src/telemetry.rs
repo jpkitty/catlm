@@ -185,12 +185,7 @@ impl SseTelemetrySniffer {
     }
 
     /// Finalizes telemetry metrics for this stream.
-    pub fn finish(
-        &mut self,
-        request_id: String,
-        model: String,
-        aborted: bool,
-    ) -> RequestTelemetry {
+    pub fn finish(&mut self, request_id: String, model: String, aborted: bool) -> RequestTelemetry {
         if !self.line_truncated && !self.line_buf.is_empty() {
             self.process_line();
             self.line_buf.clear();
@@ -198,13 +193,12 @@ impl SseTelemetrySniffer {
 
         let finished_at = Instant::now();
         let total_duration = finished_at.saturating_duration_since(self.request_started);
-        let ttft_ms = self
-            .first_token_at
-            .map(|t| t.saturating_duration_since(self.request_started).as_millis() as u64);
+        let ttft_ms = self.first_token_at.map(|t| {
+            t.saturating_duration_since(self.request_started)
+                .as_millis() as u64
+        });
 
-        let completion_tokens = self
-            .reported_completion_tokens
-            .unwrap_or(self.delta_chunks);
+        let completion_tokens = self.reported_completion_tokens.unwrap_or(self.delta_chunks);
 
         let tokens_per_sec = compute_tokens_per_sec(
             completion_tokens,
