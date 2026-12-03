@@ -5,6 +5,7 @@ use sysinfo::{CpuRefreshKind, MemoryRefreshKind, RefreshKind, System};
 pub const MIN_VIABLE_VRAM_BYTES: u64 = 512 * 1024 * 1024;
 
 /// Discrete GPU threshold for Intel/AMD adapters when distinguishing iGPU vs dGPU (1 GiB).
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 const DISCRETE_VRAM_THRESHOLD_BYTES: u64 = 1024 * 1024 * 1024;
 
 /// Host CPU topology and recommended inference thread count.
