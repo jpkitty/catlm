@@ -604,15 +604,31 @@ async fn cors_and_graceful_shutdown_port_rebind() {
     assert_eq!(err.code(), "gateway_invalid_cors_origin");
 
     // Valid explicit CORS origin works and shutdown frees the port for immediate rebind.
-    let good_cfg = ApiConfig {
+    // Pick a free port outside the OS ephemeral range (32768..65535) so parallel tests
+    // allocating ephemeral sockets cannot race with the post-shutdown rebind check.
+    let mut base_cfg = ApiConfig {
         host: "127.0.0.1".to_string(),
         port: 0,
         enabled: true,
         cors_allowed_origins: vec!["http://localhost:5173".to_string()],
     };
-    let gateway = ApiGateway::start(&good_cfg, upstream.clone())
-        .await
-        .unwrap();
+    let mut gateway_opt = None;
+    for candidate_port in 18400..18900 {
+        let cfg = ApiConfig {
+            port: candidate_port,
+            ..base_cfg.clone()
+        };
+        match ApiGateway::start(&cfg, upstream.clone()).await {
+            Ok(gw) => {
+                base_cfg.port = candidate_port;
+                gateway_opt = Some(gw);
+                break;
+            }
+            Err(GatewayError::BindFailed { .. }) => continue,
+            Err(err) => panic!("unexpected gateway start error: {err}"),
+        }
+    }
+    let gateway = gateway_opt.expect("should find a free non-ephemeral loopback port");
     let bound_port = gateway.local_addr().port();
 
     let client = build_loopback_client();
@@ -634,12 +650,16 @@ async fn cors_and_graceful_shutdown_port_rebind() {
         Some("http://localhost:5173")
     );
 
+    // Close the client's idle keep-alive pool before shutting down and rebinding.
+    drop(resp);
+    drop(client);
+
     gateway.shutdown().await.unwrap();
 
     // Rebind the exact same port immediately after shutdown.
     let rebind_cfg = ApiConfig {
         port: bound_port,
-        ..good_cfg
+        ..base_cfg
     };
     let gateway2 = ApiGateway::start(&rebind_cfg, upstream).await.unwrap();
     assert_eq!(gateway2.local_addr().port(), bound_port);

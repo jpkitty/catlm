@@ -33,6 +33,11 @@ fn build_synthetic_gguf_v3(name: &str, arch: &str) -> Vec<u8> {
 }
 
 fn free_loopback_port() -> u16 {
+    for port in 18900..19400 {
+        if let Ok(listener) = TcpListener::bind(("127.0.0.1", port)) {
+            return listener.local_addr().expect("local_addr").port();
+        }
+    }
     TcpListener::bind("127.0.0.1:0")
         .expect("bind ephemeral port")
         .local_addr()
