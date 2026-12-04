@@ -17,7 +17,7 @@ CatLM runs `llama.cpp` locally behind a small Rust + Tauri v2 + SolidJS interfac
 You'll need [Rust](https://rustup.rs) 1.78+, [Node.js](https://nodejs.org) 20+, the Tauri CLI (`cargo install tauri-cli --version "^2"`), and the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/japyw/catlm.git
+git clone https://github.com/jpkitty/catlm.git
 cd catlm
 npm --prefix ui install
 
