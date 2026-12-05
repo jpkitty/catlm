@@ -49,6 +49,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm --prefix ui ci
 
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@2
+
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -62,6 +65,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tauriScript: tauri
           tagName: v__VERSION__
           releaseName: "CatLM v__VERSION__"
           releaseBody: "See the assets below to download and install CatLM for your platform."
